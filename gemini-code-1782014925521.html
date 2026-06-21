@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIRACARE OPERATIONAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(29, 78, 216, 0.4);
+            border: 1px solid #3b82f6;
+        }
+        .tab-inactive {
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+        }
+        .subtab-active {
+            background-color: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+        }
+        .subtab-inactive {
+            background-color: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+        }
+        th, td {
+            border: 1px solid #334155;
+            padding: 10px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        th {
+            font-weight: 700;
+            color: #f8fafc;
+            background-color: #1e293b;
+        }
+        input, select, textarea {
+            font-size: 16px !important;
+        }
+    </style>
+</head>
+<body class="pb-16 min-h-screen" onload="ambilDataDariSheets()">
+
+    <header class="glass-card sticky top-0 z-50 border-b border-slate-700/80 px-4 py-4 bg-slate-900/95 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white p-1.5 rounded-2xl border border-slate-700 flex items-center justify-center shadow-md shadow-blue-500/10 shrink-0">
+                    <img src="./Logo diracare png.png" alt="DiraCare Logo" class="h-14 w-auto object-contain" onerror="this.src='Logo diracare png.png'">
+                </div>
+                <div>
+                    <h1 class="text-sm font-black tracking-wider text-blue-400 uppercase leading-none mb-1">DIRACARE OPERATIONAL</h1>
+                    <p class="text-[10px] text-slate-400 font-medium">Sistem Cloud Operasional v10.0 (Full Dashboard & GitHub Ready)</p>
+                </div>
+            </div>
+            <div class="shrink-0">
+                <span id="statusKoneksi" class="inline-flex items-center gap-1.5 bg-slate-850 text-slate-400 text-[10px] font-bold px-3 py-1.5 rounded-full border border-slate-700">
+                    <span id="bulletKoneksi" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span id="teksKoneksi">Connecting Cloud...</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-3 mt-6">
+
+        <div class="grid grid-cols-3 gap-2 mb-6 max-w-xl mx-auto">
+            <button id="btnMenu1" onclick="pindahMenu(1)" class="tab-active py-3.5 text-xs font-bold rounded-xl text-center transition-all cursor-pointer">
+                📝 1. Input Data
+            </button>
+            <button id="btnMenu2" onclick="pindahMenu(2)" class="tab-inactive py-3.5 text-xs font-bold rounded-xl text-center transition-all cursor-pointer hover:bg-slate-800">
+                📋 2. Tabel Laporan
+            </button>
+            <button id="btnMenu3" onclick="pindahMenu(3)" class="tab-inactive py-3.5 text-xs font-bold rounded-xl text-center cursor-pointer hover:bg-slate-800">
+                📊 3. Dashboard
+            </button>
+        </div>
+
+        <div id="panelMenu1" class="space-y-6 max-w-xl mx-auto">
+            <div class="glass-card p-5 sm:p-6 rounded-2xl shadow-xl bg-slate-900/60 border-t-4 border-t-blue-500">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3 mb-4">
+                    <div class="text-blue-400 text-xl">🧪</div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Form A: Pemakaian Chemical & Hasil Kerja</h2>
+                    </div>
+                </div>
+                
+                <form onsubmit="event.preventDefault(); prosesTambahChemical();" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Kategori Layanan</label>
+                            <select id="input_layanan" class="w-full text-xs bg-slate-800 border border-slate-700 rounded-lg p-2.5 outline-none text-white font-bold">
+                                <option value="sofa">🛋️ Sofa & Springbed</option>
+                                <option value="bayi">👶 Perlengkapan Bayi</option>
+                                <option value="sepatu">👟 Cuci Sepatu</option>
+                                <option value="karpet">⛺ Cuci Karpet</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Tanggal Kerja</label>
+                            <input type="date" id="input_tanggal" class="w-full text-xs bg-slate-800 border border-slate-700 rounded-lg p-2.5 outline-none text-white font-bold" required>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Blessting ++</span>
+                            <div class="flex gap-1">
+                                <input type="number" step="0.01" id="chem_blessting_plus" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-blue-400">
+                                <select id="unit_blessting_plus" class="text-[10px] bg-slate-700 rounded border border-slate-600 p-1 text-white"><option value="ml">ml</option><option value="liter">L</option></select>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Blessting Ori</span>
+                            <div class="flex gap-1">
+                                <input type="number" step="0.01" id="chem_blessting_ori" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-blue-400">
+                                <select id="unit_blessting_ori" class="text-[10px] bg-slate-700 rounded border border-slate-600 p-1 text-white"><option value="ml">ml</option><option value="liter">L</option></select>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Sabun Biasa</span>
+                            <div class="flex gap-1">
+                                <input type="number" step="0.01" id="chem_sabun_biasa" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-blue-400">
+                                <select id="unit_sabun_biasa" class="text-[10px] bg-slate-700 rounded border border-slate-600 p-1 text-white"><option value="ml">ml</option><option value="liter">L</option></select>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Sabun D10</span>
+                            <div class="flex gap-1">
+                                <input type="number" step="0.01" id="chem_sabun_d10" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-blue-400">
+                                <select id="unit_sabun_d10" class="text-[10px] bg-slate-700 rounded border border-slate-600 p-1 text-white"><option value="ml">ml</option><option value="liter">L</option></select>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Penetral</span>
+                            <div class="flex gap-1 items-center">
+                                <input type="number" step="0.1" id="chem_penetral" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-blue-400">
+                                <span class="text-[10px] text-slate-400 px-1">Sendok</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Pembilas</span>
+                            <div class="flex gap-1">
+                                <input type="number" step="0.01" id="chem_pembilas" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-blue-400">
+                                <select id="unit_pembilas" class="text-[10px] bg-slate-700 rounded border border-slate-600 p-1 text-white"><option value="ml">ml</option><option value="liter">L</option></select>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">H2</span>
+                            <div class="flex gap-1">
+                                <input type="number" step="0.01" id="chem_h2" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-blue-400">
+                                <select id="unit_h2" class="text-[10px] bg-slate-700 rounded border border-slate-600 p-1 text-white"><option value="ml">ml</option><option value="liter">L</option></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Hasil Kerja & Spesifikasi Item</label>
+                        <textarea id="input_hasil" rows="2" placeholder="Contoh: Selesai cuci 3 unit sofa..." class="w-full text-xs bg-slate-800 border border-slate-700 rounded-lg p-2.5 outline-none text-white" required></textarea>
+                    </div>
+
+                    <button type="submit" id="btnSimpanChem" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs cursor-pointer shadow-md transition-all">
+                        💾 SIMPAN DATA CHEMICAL
+                    </button>
+                </form>
+            </div>
+
+            <div class="glass-card p-5 sm:p-6 rounded-2xl shadow-xl bg-slate-900/60 border-t-4 border-t-emerald-500">
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3 mb-4">
+                    <div class="text-emerald-400 text-xl">📦</div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white">Form B: Pemakaian Material Packing</h2>
+                    </div>
+                </div>
+                
+                <form onsubmit="event.preventDefault(); prosesTambahPacking();" class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Tanggal Pengemasan</label>
+                        <input type="date" id="input_tanggal_pack" class="w-full text-xs bg-slate-800 border border-slate-700 rounded-lg p-2.5 outline-none text-white font-bold" required>
+                    </div>
+
+                    <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Packaging Springbed</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="pack_springbed" placeholder="0" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-emerald-400">
+                                <span class="text-[10px] text-slate-400">Pcs</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Wrapping Sofa</span>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" id="pack_sofa" placeholder="0" class="w-16 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-emerald-400">
+                                <span class="text-[10px] text-slate-400">Dudukan</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center bg-slate-800/50 p-2 rounded-lg">
+                            <span class="text-xs font-bold">Plastik Karpet</span>
+                            <div class="flex gap-1 items-center">
+                                <input type="number" id="pack_karpet_qty" placeholder="0" class="w-14 bg-slate-900 border border-slate-700 rounded p-1 text-center text-xs font-bold text-emerald-400">
+                                <select id="pack_karpet_ukuran" class="text-[10px] bg-slate-700 rounded border border-slate-600 p-1 text-white font-bold">
+                                    <option value="Uk. 25">Uk. 25</option>
+                                    <option value="Uk. 35">Uk. 35</option>
+                                    <option value="Uk. 40">Uk. 40</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSimpanPack" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs cursor-pointer shadow-md transition-all">
+                        📦 SIMPAN DATA PACKING
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="panelMenu2" class="hidden space-y-6">
+            <div class="space-y-2">
+                <span class="text-xs font-bold text-blue-400 uppercase tracking-wider block">📋 LOG TABEL CHEMICAL</span>
+                <div class="flex gap-1.5 overflow-x-auto pb-2 scrollbar-none">
+                    <button id="btnTab_sofa" onclick="pindahSubTabel('sofa')" class="subtab-active text-[11px] font-bold px-4 py-2.5 rounded-lg shrink-0 cursor-pointer">🛋️ Sofa & Springbed</button>
+                    <button id="btnTab_bayi" onclick="pindahSubTabel('bayi')" class="subtab-inactive text-[11px] font-bold px-4 py-2.5 rounded-lg shrink-0 cursor-pointer">👶 Perlengkapan Bayi</button>
+                    <button id="btnTab_sepatu" onclick="pindahSubTabel('sepatu')" class="subtab-inactive text-[11px] font-bold px-4 py-2.5 rounded-lg shrink-0 cursor-pointer">👟 Cuci Sepatu</button>
+                    <button id="btnTab_karpet" onclick="pindahSubTabel('karpet')" class="subtab-inactive text-[11px] font-bold px-4 py-2.5 rounded-lg shrink-0 cursor-pointer">⛺ Cuci Karpet</button>
+                </div>
+
+                <div class="glass-card rounded-xl border border-slate-700 overflow-hidden">
+                    <div class="bg-blue-900 px-3 py-2 border-b border-slate-700">
+                        <span id="judulTabel" class="text-xs font-black uppercase text-white">Laporan Tabel Harian: Sofa & Springbed</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-[11px] text-slate-300">
+                            <thead>
+                                <tr>
+                                    <th>TANGGAL</th>
+                                    <th>Blessting ++</th>
+                                    <th>Blessting Ori</th>
+                                    <th>Sabun Biasa</th>
+                                    <th>Sabun D10</th>
+                                    <th>Penetral</th>
+                                    <th>Pembilas</th>
+                                    <th>H2</th>
+                                    <th class="text-left px-3">Hasil Kerja & Spesifikasi Item</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel_body_utama">
+                                <tr class="text-slate-500"><td colspan="9" class="p-6">Memuat data cloud...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-4 border-t border-slate-800">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider block">📦 LOG TABEL MATERIAL PACKING</span>
+                <div class="glass-card rounded-xl border border-slate-700 overflow-hidden">
+                    <div class="bg-emerald-900 px-3 py-2 border-b border-slate-700">
+                        <span class="text-xs font-black uppercase text-white">REKAP PEMAKAIAN PLASTIK & WRAPPING</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-[11px] text-slate-300">
+                            <thead>
+                                <tr class="bg-slate-950">
+                                    <th>TANGGAL PACKING</th>
+                                    <th class="text-cyan-300 font-bold bg-slate-900/50">PACK SPRINGBED</th>
+                                    <th class="text-amber-300 font-bold bg-slate-900/50">WRAPPING SOFA</th>
+                                    <th class="text-fuchsia-300 font-bold bg-slate-900/50">PLASTIK KARPET</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel_body_packing">
+                                <tr class="text-slate-500"><td colspan="4" class="p-4 text-center">Belum ada data packing di cloud.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="panelMenu3" class="hidden space-y-6 max-w-2xl mx-auto">
+            
+            <div class="space-y-2">
+                <span class="text-xs font-black text-blue-400 tracking-wide uppercase">📦 TOTAL PRODUKSI BARANG (ALL TIME)</span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="glass-card p-4 rounded-xl border-b-4 border-b-blue-500 bg-slate-900/80">
+                        <span class="text-[9px] uppercase font-bold text-slate-400 block mb-1">Sofa & Springbed</span>
+                        <div class="flex items-baseline gap-1"><span id="dash_sofa_hari" class="text-xl font-black text-white">0</span><span class="text-[9px] text-slate-400">Nota</span></div>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-b-4 border-b-emerald-500 bg-slate-900/80">
+                        <span class="text-[9px] uppercase font-bold text-slate-400 block mb-1">Cuci Karpet</span>
+                        <div class="flex items-baseline gap-1"><span id="dash_karpet_hari" class="text-xl font-black text-white">0</span><span class="text-[9px] text-slate-400">Nota</span></div>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-b-4 border-b-cyan-500 bg-slate-900/80">
+                        <span class="text-[9px] uppercase font-bold text-slate-400 block mb-1">Pack Springbed</span>
+                        <div class="flex items-baseline gap-1"><span id="dash_total_springbed" class="text-xl font-black text-cyan-400">0</span><span class="text-[9px] text-slate-400">Pcs</span></div>
+                    </div>
+                    <div class="glass-card p-4 rounded-xl border-b-4 border-b-amber-500 bg-slate-900/80">
+                        <span class="text-[9px] uppercase font-bold text-slate-400 block mb-1">Wrapping Sofa</span>
+                        <div class="flex items-baseline gap-1"><span id="dash_total_sofa_pack" class="text-xl font-black text-amber-400">0</span><span class="text-[9px] text-slate-400">Ddk</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+                <span class="text-xs font-black text-pink-400 tracking-wide uppercase">🧪 TOTAL AKUMULASI PEMAKAIAN CHEMICAL</span>
+                <div class="glass-card p-4 rounded-xl bg-slate-900/80 border border-slate-700/60 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Blessting ++</span>
+                        <span id="dash_total_bplus" class="text-sm font-bold text-white">0 ml</span>
+                    </div>
+                    <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Blessting Ori</span>
+                        <span id="dash_total_bori" class="text-sm font-bold text-white">0 ml</span>
+                    </div>
+                    <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Sabun Biasa</span>
+                        <span id="dash_total_sbiasa" class="text-sm font-bold text-white">0 ml</span>
+                    </div>
+                    <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Sabun D10</span>
+                        <span id="dash_total_sd10" class="text-sm font-bold text-white">0 ml</span>
+                    </div>
+                    <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Penetral</span>
+                        <span id="dash_total_penetral" class="text-sm font-bold text-amber-400">0 Sdk</span>
+                    </div>
+                    <div class="p-2 bg-slate-950/40 rounded-lg border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Pembilas/H2</span>
+                        <span id="dash_total_pembilas" class="text-sm font-bold text-white">0 ml</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Setup default tanggal hari ini
+        document.getElementById('input_tanggal').value = new Date().toISOString().split('T')[0];
+        document.getElementById('input_tanggal_pack').value = new Date().toISOString().split('T')[0];
+
+        // URL Web App Link milik Anda
+        const urlAppScript = "https://script.google.com/macros/s/AKfycbyK8s9cbtlY7Ol647j7MzAZBcVf5ZyDe4RLqvVzVbD9Lg8k6VRFgJaOG4cPE3j80bpFdA/exec";
+
+        let databaseUtama = {
+            sofa: { listData: [] },
+            bayi: { listData: [] },
+            sepatu: { listData: [] },
+            karpet: { listData: [] }
+        };
+        let databasePacking = []; 
+        let subTabelAktif = "sofa";
+
+        // Fungsi Membaca Data dari Cloud
+        async function ambilDataDariSheets() {
+            if(urlAppScript === "" || urlAppScript.includes("PASTE_")) {
+                setLocalMode("Belum Set URL");
+                return;
+            }
+            try {
+                const res = await fetch(urlAppScript + "?action=readAll", { method: "GET" });
+                const dataSpreedsheet = await res.json();
+                
+                if(dataSpreedsheet.databaseUtama) {
+                    databaseUtama = dataSpreedsheet.databaseUtama;
+                    databasePacking = dataSpreedsheet.databasePacking || [];
+                } else {
+                    databaseUtama = dataSpreedsheet;
+                }
+
+                document.getElementById('statusKoneksi').className = "inline-flex items-center gap-1.5 bg-emerald-950/80 text-emerald-400 text-[10px] font-bold px-3 py-1.5 rounded-full border border-emerald-800";
+                document.getElementById('bulletKoneksi').className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
+                document.getElementById('teksKoneksi').innerText = "Sheets Connected";
+                
+                updateDashboard();
+                renderTabelUtama();
+                renderTabelPacking();
+            } catch (err) {
+                setLocalMode("CORS / URL Wrong");
+            }
+        }
+
+        function setLocalMode(msg) {
+            document.getElementById('statusKoneksi').className = "inline-flex items-center gap-1.5 bg-amber-950/80 text-amber-400 text-[10px] font-bold px-3 py-1.5 rounded-full border border-amber-800";
+            document.getElementById('bulletKoneksi').className = "w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse";
+            document.getElementById('teksKoneksi').innerText = "Local Mode ("+msg+")";
+            renderTabelUtama();
+            renderTabelPacking();
+        }
+
+        // Fungsi Kirim Data Form A (Chemical)
+        async function prosesTambahChemical() {
+            const btn = document.getElementById('btnSimpanChem');
+            
+            const data = {
+                action: "insertChemical",
+                layanan: document.getElementById('input_layanan').value,
+                tanggal: document.getElementById('input_tanggal').value,
+                b_plus: document.getElementById('chem_blessting_plus').value ? document.getElementById('chem_blessting_plus').value + " " + document.getElementById('unit_blessting_plus').value : "",
+                b_ori: document.getElementById('chem_blessting_ori').value ? document.getElementById('chem_blessting_ori').value + " " + document.getElementById('unit_blessting_ori').value : "",
+                sabun_biasa: document.getElementById('chem_sabun_biasa').value ? document.getElementById('chem_sabun_biasa').value + " " + document.getElementById('unit_sabun_biasa').value : "",
+                sabun_d10: document.getElementById('chem_sabun_d10').value ? document.getElementById('chem_sabun_d10').value + " " + document.getElementById('unit_sabun_d10').value : "",
+                penetral: document.getElementById('chem_penetral').value ? document.getElementById('chem_penetral').value + " Sdk" : "",
+                pembilas: document.getElementById('chem_pembilas').value ? document.getElementById('chem_pembilas').value + " " + document.getElementById('unit_pembilas').value : "",
+                h2: document.getElementById('chem_h2').value ? document.getElementById('chem_h2').value + " " + document.getElementById('unit_h2').value : "",
+                hasil: document.getElementById('input_hasil').value
+            };
+
+            btn.innerText = "⚡ MENGIRIM DATA...";
+            btn.disabled = true;
+
+            try {
+                await fetch(urlAppScript, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                
+                alert("Data Chemical Berhasil Disimpan ke Google Sheets!");
+                document.getElementById('input_hasil').value = "";
+                document.getElementById('chem_blessting_plus').value = "";
+                document.getElementById('chem_blessting_ori').value = "";
+                document.getElementById('chem_sabun_biasa').value = "";
+                document.getElementById('chem_sabun_d10').value = "";
+                document.getElementById('chem_penetral').value = "";
+                document.getElementById('chem_pembilas').value = "";
+                document.getElementById('chem_h2').value = "";
+
+                ambilDataDariSheets();
+            } catch(e) {
+                alert("Gagal terhubung dengan server cloud.");
+            } finally {
+                btn.innerText = "💾 SIMPAN DATA CHEMICAL";
+                btn.disabled = false;
+            }
+        }
+
+        // Fungsi Kirim Data Form B (Packing)
+        async function prosesTambahPacking() {
+            const btn = document.getElementById('btnSimpanPack');
+            const data = {
+                action: "insertPacking",
+                tanggal: document.getElementById('input_tanggal_pack').value,
+                pack_springbed: document.getElementById('pack_springbed').value || "0",
+                pack_sofa: document.getElementById('pack_sofa').value || "0",
+                pack_karpet: (document.getElementById('pack_karpet_qty').value || "0") + " (" + document.getElementById('pack_karpet_ukuran').value + ")"
+            };
+
+            btn.innerText = "⚡ MENGIRIM DATA...";
+            btn.disabled = true;
+
+            try {
+                await fetch(urlAppScript, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                
+                alert("Data Packing Berhasil Disimpan ke Google Sheets!");
+                document.getElementById('pack_springbed').value = "";
+                document.getElementById('pack_sofa').value = "";
+                document.getElementById('pack_karpet_qty').value = "";
+                
+                ambilDataDariSheets();
+            } catch(e) {
+                alert("Gagal menyimpan data packing.");
+            } finally {
+                btn.innerText = "📦 SIMPAN DATA PACKING";
+                btn.disabled = false;
+            }
+        }
+
+        // Navigasi Tab Utama
+        function pindahMenu(menuId) {
+            document.getElementById('panelMenu1').classList.add('hidden');
+            document.getElementById('panelMenu2').classList.add('hidden');
+            document.getElementById('panelMenu3').classList.add('hidden');
+            document.getElementById('btnMenu1').className = "tab-inactive py-3.5 text-xs font-bold rounded-xl text-center cursor-pointer";
+            document.getElementById('btnMenu2').className = "tab-inactive py-3.5 text-xs font-bold rounded-xl text-center cursor-pointer";
+            document.getElementById('btnMenu3').className = "tab-inactive py-3.5 text-xs font-bold rounded-xl text-center cursor-pointer";
+
+            if(menuId === 1) {
+                document.getElementById('panelMenu1').classList.remove('hidden');
+                document.getElementById('btnMenu1').className = "tab-active py-3.5 text-xs font-bold rounded-xl text-center cursor-pointer";
+            } else if(menuId === 2) {
+                document.getElementById('panelMenu2').classList.remove('hidden');
+                document.getElementById('btnMenu2').className = "tab-active py-3.5 text-xs font-bold rounded-xl text-center cursor-pointer";
+                renderTabelUtama();
+                renderTabelPacking();
+            } else if(menuId === 3) {
+                document.getElementById('panelMenu3').classList.remove('hidden');
+                document.getElementById('btnMenu3').className = "tab-active py-3.5 text-xs font-bold rounded-xl text-center cursor-pointer";
+                updateDashboard();
+            }
+        }
+
+        // Navigasi Sub-Tabel Kategori Laporan
+        function pindahSubTabel(layananId) {
+            subTabelAktif = layananId;
+            const namaLayanan = { sofa: "Sofa & Springbed", bayi: "Perlengkapan Bayi", sepatu: "Cuci Sepatu", karpet: "Cuci Karpet" };
+            document.getElementById('judulTabel').innerText = "Laporan Tabel Harian: " + namaLayanan[layananId];
+            
+            ['sofa', 'bayi', 'sepatu', 'karpet'].forEach(id => {
+                const el = document.getElementById(`btnTab_${id}`);
+                if(el) el.className = "subtab-inactive text-[11px] font-bold px-4 py-2.5 rounded-lg shrink-0";
+            });
+            document.getElementById(`btnTab_${layananId}`).className = "subtab-active text-[11px] font-bold px-4 py-2.5 rounded-lg shrink-0";
+            renderTabelUtama();
+        }
+
+        function formatTanggalIndo(rawDate) {
+            if(!rawDate) return "-";
+            if(rawDate.includes('/')) return rawDate;
+            const p = rawDate.split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : rawDate;
+        }
+
+        // Hitung total angka dari text (misal: "50 ml" -> 50)
+        function ekstrakAngka(str) {
+            if(!str) return 0;
+            let num = parseFloat(str.replace(/[^0-9.]/g, ''));
+            return isNaN(num) ? 0 : num;
+        }
+
+        // Menghitung Logika Akumulasi Data Dashboard Realtime
+        function updateDashboard() {
+            document.getElementById('dash_sofa_hari').innerText = databaseUtama.sofa?.listData?.length || 0;
+            document.getElementById('dash_karpet_hari').innerText = databaseUtama.karpet?.listData?.length || 0;
+
+            // Hitung Total Packing
+            let totalSpringbed = 0;
+            let totalSofaPack = 0;
+            databasePacking.forEach(p => {
+                totalSpringbed += ekstrakAngka(p.pack_springbed);
+                totalSofaPack += ekstrakAngka(p.pack_sofa);
+            });
+            document.getElementById('dash_total_springbed').innerText = totalSpringbed;
+            document.getElementById('dash_total_sofa_pack').innerText = totalSofaPack;
+
+            // Hitung Total Seluruh Penggunaan Bahan Kimia (Kombinasi Semua Kategori Layanan)
+            let bplus = 0, bori = 0, sbiasa = 0, sd10 = 0, netral = 0, bilas = 0;
+            ['sofa', 'bayi', 'sepatu', 'karpet'].forEach(kat => {
+                let list = databaseUtama[kat]?.listData || [];
+                list.forEach(item => {
+                    bplus += ekstrakAngka(item.b_plus);
+                    bori += ekstrakAngka(item.b_ori);
+                    sbiasa += ekstrakAngka(item.sabun_biasa);
+                    sd10 += ekstrakAngka(item.sabun_d10);
+                    netral += ekstrakAngka(item.penetral);
+                    bilas += (ekstrakAngka(item.pembilas) + ekstrakAngka(item.h2));
+                });
+            });
+
+            document.getElementById('dash_total_bplus').innerText = bplus + " ml";
+            document.getElementById('dash_total_bori').innerText = bori + " ml";
+            document.getElementById('dash_total_sbiasa').innerText = sbiasa + " ml";
+            document.getElementById('dash_total_sd10').innerText = sd10 + " ml";
+            document.getElementById('dash_total_penetral').innerText = netral + " Sdk";
+            document.getElementById('dash_total_pembilas').innerText = bilas + " ml";
+        }
+
+        function renderTabelUtama() {
+            const tbody = document.getElementById('tabel_body_utama');
+            tbody.innerHTML = "";
+            const dataKategori = databaseUtama[subTabelAktif]?.listData || [];
+            if(dataKategori.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-slate-500 text-center">Belum ada data di cloud.</td></tr>`;
+                return;
+            }
+            dataKategori.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-bold text-white">${formatTanggalIndo(item.tanggal)}</td>
+                    <td class="text-blue-400 font-bold">${item.b_plus || '-'}</td>
+                    <td>${item.b_ori || '-'}</td>
+                    <td>${item.sabun_biasa || '-'}</td>
+                    <td>${item.sabun_d10 || '-'}</td>
+                    <td class="text-amber-400 font-bold">${item.penetral || '-'}</td>
+                    <td>${item.pembilas || '-'}</td>
+                    <td>${item.h2 || '-'}</td>
+                    <td class="text-left px-3 text-white">${item.hasil}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderTabelPacking() {
+            const tbody = document.getElementById('tabel_body_packing');
+            tbody.innerHTML = "";
+            if(databasePacking.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-slate-500 text-center">Belum ada data packing di cloud.</td></tr>`;
+                return;
+            }
+            databasePacking.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-bold text-slate-300">${formatTanggalIndo(p.tanggal)}</td>
+                    <td class="text-cyan-400 font-black bg-cyan-950/20">${p.pack_springbed || '0'}</td>
+                    <td class="text-amber-400 font-black bg-amber-950/20">${p.pack_sofa || '0'}</td>
+                    <td class="text-fuchsia-400 font-bold bg-fuchsia-950/20">${p.pack_karpet || '0'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
